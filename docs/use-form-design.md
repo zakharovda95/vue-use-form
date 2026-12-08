@@ -26,7 +26,7 @@
 const { formData, formErrors, update } = useForm<TAuthLoginBodySchema>({
   login: '',
   password: '',
-})
+});
 ```
 
 ## Допустимые пути для update()

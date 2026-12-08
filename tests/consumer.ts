@@ -1,1 +1,76 @@
-import '@zakharovda95/vue-use-form';
+﻿import type { StandardSchemaV1, TFormData } from '@zakharovda95/vue-use-form';
+import { useForm } from '@zakharovda95/vue-use-form';
+
+type Model = {
+  profile?: { name?: string | null } | null;
+  items?: ({ quantity?: number | null } | null)[];
+  matrix?: number[][];
+  created?: Date | null;
+  attachments?: readonly File[];
+};
+
+const initial: TFormData<Model> = {
+  profile: { name: '' },
+  items: [{ quantity: 1 }],
+  matrix: [[2]],
+  created: new Date(),
+  attachments: [],
+};
+
+const form = useForm<Model>(initial);
+form.update('profile.name', 'Alice');
+form.update('items.0.quantity', 2);
+form.update(['items', Number('0'), 'quantity'], 3);
+form.update(['matrix', 0, 0], 4);
+form.update('created', new Date());
+form.formErrors.value = [{ message: 'Required', path: ['items', { key: 0 }, 'quantity'] }];
+
+// @ts-expect-error Количество должно быть числом.
+form.update('items.0.quantity', '2');
+// @ts-expect-error Все сегменты пути должны существовать.
+form.update(['items', 0, 'missing'], 2);
+// @ts-expect-error Вложенный путь не может перескочить через индекс массива.
+form.update('items.quantity', 2);
+// @ts-expect-error Индекс массива не может быть отрицательным.
+form.update('items.-1.quantity', 2);
+// @ts-expect-error Значение во вложенном массиве должно быть числом.
+form.update(['matrix', 0, 0], '4');
+// @ts-expect-error Путь может указывать только на дату целиком.
+form.update('created.setTime', () => 0);
+// @ts-expect-error Путь не раскрывает свойства файла.
+form.update('attachments.0.name', 'photo.png');
+// @ts-expect-error В глубоком режиме вложенное имя обязательно.
+useForm<Model>({ ...initial, profile: {} });
+
+const shallow = useForm<Model>({ ...initial, profile: {} }, { shallow: true });
+shallow.update('profile.name', null);
+// @ts-expect-error В режиме shallow поля верхнего уровня обязательны.
+useForm<Model>({}, { shallow: true });
+const inferred = useForm({ items: [{ sku: '' }] });
+inferred.formData.items.push({ sku: 'A' });
+inferred.update('items.0.sku', 'B');
+// @ts-expect-error Тип значения проверяется и при выводе типа элемента.
+inferred.update('items.0.sku', 10);
+
+const inferredShallow = useForm({ profile: { name: null as string | null } }, { shallow: true });
+inferredShallow.update('profile.name', null);
+
+const schema: StandardSchemaV1<{ text: string }, number> = {
+  '~standard': {
+    version: 1,
+    vendor: 'test',
+    validate: data => ({ value: Number((data as { text: string }).text) }),
+  },
+};
+
+const parsed = await useForm({ text: '42' }, { schema }).validate();
+if (!parsed.issues) {
+  parsed.value.toFixed();
+}
+
+type TextModel = { text?: string | null };
+useForm<TextModel>({ text: '42' }, { schema });
+const typedResult = await useForm<TextModel, number>({ text: '42' }, { schema }).validate();
+if (!typedResult.issues) {
+  typedResult.value.toFixed();
+}
