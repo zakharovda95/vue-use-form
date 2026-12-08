@@ -1,1 +1,1 @@
-import '@zakharovda95/vue-use-form'
+import '@zakharovda95/vue-use-form';
