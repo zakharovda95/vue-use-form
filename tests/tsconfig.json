@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "noUncheckedSideEffectImports": true
+  },
+  "include": ["consumer.ts"]
+}
