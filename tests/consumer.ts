@@ -1,4 +1,7 @@
-﻿import type { StandardSchemaV1, TFormData } from '@zakharovda95/vue-use-form';
+﻿// Проверяем, что TypeScript принимает правильные вызовы библиотеки и отклоняет ошибочные.
+// npm test проверяет типы в этом файле без запуска кода.
+
+import type { StandardSchemaV1, TFormData } from '@zakharovda95/vue-use-form';
 import { useForm } from '@zakharovda95/vue-use-form';
 
 type Model = {

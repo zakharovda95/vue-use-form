@@ -6,13 +6,13 @@ import { useForm } from '@zakharovda95/vue-use-form';
 import { expect, test } from 'vitest';
 import { nextTick } from 'vue';
 
-test('пакет импортируется по публичному имени и содержит декларации', async () => {
+test('Пакет можно импортировать по имени, и в сборке есть декларации типов.', async () => {
   const packageName = '@zakharovda95/vue-use-form';
   expect(await import(packageName)).toBeTruthy();
   expect(existsSync(new URL('../dist/index.d.ts', import.meta.url))).toBeTruthy();
 });
 
-test('сохраняет независимый исходный снимок с датой и вложением', () => {
+test('Форма копирует исходные данные и даты, сохраняя ссылки на вложения.', () => {
   const created = new Date(10);
   const attachment = new File(['text'], 'test.txt');
   const input = { nested: { first: 1, second: 2 }, created, attachments: [attachment] };
@@ -40,7 +40,7 @@ test('сохраняет независимый исходный снимок с
   expect(form.isDirty.value).toBe(false);
 });
 
-test('проверяет путь до записи и использует текущие границы массива', () => {
+test('Метод update принимает существующие пути и отклоняет недопустимые.', () => {
   const form = useForm({ items: [], original: 1 });
   form.formData.items.push({ quantity: 1 });
   form.update(['items', 0, 'quantity'], 2);
@@ -68,7 +68,7 @@ test('проверяет путь до записи и использует те
   expect(form.formErrors.value).toEqual([]);
 });
 
-test('очищает затронутые ошибки при прямой записи и через update', () => {
+test('Прямая правка и вызов update удаляют ошибки только по затронутым путям.', () => {
   const rows = [
     { sku: 'A', quantity: 1 },
     { sku: 'B', quantity: 2 },
@@ -115,7 +115,7 @@ test('очищает затронутые ошибки при прямой за�
   expect(messages()).toEqual(issues.slice(0, -1).map(({ message }) => message));
 });
 
-test('возвращает результат Standard Schema и сохраняет серверные ошибки по умолчанию', async () => {
+test('Проверка возвращает преобразованное значение и сохраняет серверные ошибки.', async () => {
   const schema = makeSchema(data => ({ value: Number(data.amount) }));
   const form = useForm({ amount: '42' }, { schema });
   const issues = [{ message: 'Server' }];
@@ -125,7 +125,7 @@ test('возвращает результат Standard Schema и сохраня�
   expect(form.formErrors.value).toBe(issues);
 });
 
-test('отличает запись дубликата от перестановки элементов массива', () => {
+test('Замена элемента сохраняет ошибки соседей, а перестановка очищает ошибки массива.', () => {
   const form = useForm({ items: [1, 2, 3] }, { clearErrorsOnUpdate: true });
   const issues = [
     { path: ['items'], message: 'Array' },
@@ -143,7 +143,7 @@ test('отличает запись дубликата от перестанов
   expect(form.formErrors.value).toEqual([]);
 });
 
-test('игнорирует устаревшие результаты проверки после редактирования, set и reset', async () => {
+test('Результат проверки устаревает после правки, замены или сброса данных.', async () => {
   const pending = [];
   const schema = makeSchema(data => new Promise(resolve => pending.push({ data, resolve })));
   const form = useForm(
@@ -190,7 +190,7 @@ function makeSchema(validate) {
   return { '~standard': { version: 1, vendor: 'test', validate } };
 }
 
-test('сравнивает порядок ключей на любой глубине и порядок элементов по индексам', () => {
+test('Строгий режим учитывает порядок ключей, а порядок элементов важен в любом режиме.', () => {
   for (const strict of [false, true]) {
     const form = useForm({ rows: [{ fields: { first: 1, second: 2 } }], order: [1, 2] }, { strict });
     form.formData.rows[0].fields = { second: 2, first: 1 };
@@ -204,7 +204,7 @@ test('сравнивает порядок ключей на любой глуб�
   }
 });
 
-test('сравнивает даты по времени, а File и Blob по ссылке', () => {
+test('Форма сравнивает даты по времени, а файлы и Blob по ссылке.', () => {
   const file = new File(['a'], 'a.txt');
   const blob = new Blob(['a']);
   const form = useForm({ date: new Date(10), file, blobs: [blob] });
@@ -221,7 +221,7 @@ test('сравнивает даты по времени, а File и Blob по с
   expect(form.isDirty.value).toBe(false);
 });
 
-test('обновляет вложенные массивы обоими форматами пути в режиме shallow', () => {
+test('В режиме shallow вложенные массивы можно менять по строке или списку ключей.', () => {
   const form = useForm({ matrix: [[1, 2]] }, { shallow: true });
   form.update('matrix.0.1', 4);
   form.formData.matrix.push([5]);
@@ -234,7 +234,7 @@ test('обновляет вложенные массивы обоими форм
   expect(form.formData.matrix).toEqual([[1], [6]]);
 });
 
-test('сохраняет все ошибки при редактировании с выключенной автоочисткой', () => {
+test('Если автоочистка выключена, правки сохраняют все ошибки формы.', () => {
   const form = useForm({ rows: [{ count: 1 }], title: '' });
   const issues = [
     { message: 'Ошибка формы' },
@@ -251,7 +251,7 @@ test('сохраняет все ошибки при редактировании
   expect(form.formErrors.value).toBe(issues);
 });
 
-test('очищает ошибку только изменённого поля и сохраняет её при повторной записи', () => {
+test('Ошибка поля исчезает только при изменении его значения.', () => {
   const form = useForm({ profile: { name: 'Анна', surname: '' } }, { clearErrorsOnUpdate: true });
   const parent = { path: ['profile'], message: 'Ошибка профиля' };
   const name = { path: ['profile', 'name'], message: 'Ошибка имени' };
@@ -264,7 +264,7 @@ test('очищает ошибку только изменённого поля �
   expect(form.formErrors.value).toEqual([parent, surname]);
 });
 
-test('возвращает ошибки схемы в серверном режиме и сохраняет ошибки сервера', async () => {
+test('В серверном режиме validate возвращает ошибки схемы отдельно от ошибок формы.', async () => {
   const invalid = { issues: [{ path: ['amount'], message: 'Нужно число' }] };
   const form = useForm({ amount: '' }, { schema: makeSchema(() => invalid) });
   const issues = [{ message: 'Ошибка сервера' }];
@@ -273,7 +273,7 @@ test('возвращает ошибки схемы в серверном реж�
   expect(form.formErrors.value).toBe(issues);
 });
 
-test('в режиме schema публикует ошибки проверки и очищает их при успехе', async () => {
+test('В режиме schema проверка записывает ошибки в форму и очищает их при успехе.', async () => {
   const issue = { path: ['amount'], message: 'Нужно число' };
   const schema = makeSchema(({ amount }) => (amount ? { value: Number(amount) } : { issues: [issue] }));
   const form = useForm({ amount: '' }, { schema, errorSource: 'schema' });
@@ -286,14 +286,14 @@ test('в режиме schema публикует ошибки проверки и
   expect(form.formErrors.value).toEqual([]);
 });
 
-test('без схемы возвращает независимый снимок формы', async () => {
+test('Без схемы validate возвращает копию текущих данных формы.', async () => {
   const form = useForm({ profile: { name: 'Анна' } });
   const result = await form.validate();
   result.value.profile.name = 'Мария';
   expect(form.formData.profile.name).toBe('Анна');
 });
 
-test('проверяет всю форму один раз после синхронных правок и пропускает отложенную проверку после set и reset', async () => {
+test('Синхронные правки запускают одну проверку, а set и reset отменяют отложенную проверку.', async () => {
   const calls = [];
   const schema = makeSchema(data => {
     calls.push(data);
@@ -315,7 +315,7 @@ test('проверяет всю форму один раз после синхр
   expect(calls.length).toBe(1);
 });
 
-test('применяет результат последнего вызова validate при неизменившихся данных', async () => {
+test('При параллельных проверках ошибки формы обновляет последний вызов validate.', async () => {
   const pending = [];
   const schema = makeSchema(() => new Promise(resolve => pending.push(resolve)));
   const form = useForm({ name: 'Анна' }, { schema, errorSource: 'schema' });
