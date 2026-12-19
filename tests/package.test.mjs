@@ -9,7 +9,7 @@ import { nextTick } from 'vue';
 test('Пакет можно импортировать по имени, и в сборке есть декларации типов.', async () => {
   const packageName = '@zakharovda95/vue-use-form';
   expect(await import(packageName)).toBeTruthy();
-  expect(existsSync(new URL('../dist/index.d.ts', import.meta.url))).toBeTruthy();
+  expect(existsSync(new URL('../packages/vue-use-form/dist/index.d.ts', import.meta.url))).toBeTruthy();
 });
 
 test('Форма копирует исходные данные и даты, сохраняя ссылки на вложения.', () => {
@@ -115,10 +115,10 @@ test('Прямая правка и вызов update удаляют ошибки
   expect(messages()).toEqual(issues.slice(0, -1).map(({ message }) => message));
 });
 
-test('Проверка возвращает преобразованное значение и сохраняет серверные ошибки.', async () => {
+test('Проверка возвращает преобразованное значение и по умолчанию сохраняет ошибки приложения.', async () => {
   const schema = makeSchema(data => ({ value: Number(data.amount) }));
   const form = useForm({ amount: '42' }, { schema });
-  const issues = [{ message: 'Server' }];
+  const issues = [{ message: 'Ошибка приложения' }];
   form.formErrors.value = issues;
   expect(await form.validate()).toEqual({ value: 42 });
   expect(form.formData.amount).toBe('42');
@@ -295,10 +295,10 @@ test('Ошибка поля исчезает только при изменен�
   expect(form.formErrors.value).toEqual([parent, surname]);
 });
 
-test('В серверном режиме validate возвращает ошибки схемы отдельно от ошибок формы.', async () => {
+test('В режиме manual validate возвращает ошибки схемы отдельно от ошибок формы.', async () => {
   const invalid = { issues: [{ path: ['amount'], message: 'Нужно число' }] };
-  const form = useForm({ amount: '' }, { schema: makeSchema(() => invalid) });
-  const issues = [{ message: 'Ошибка сервера' }];
+  const form = useForm({ amount: '' }, { schema: makeSchema(() => invalid), errorSource: 'manual' });
+  const issues = [{ message: 'Ошибка приложения' }];
   form.formErrors.value = issues;
   expect(await form.validate()).toBe(invalid);
   expect(form.formErrors.value).toBe(issues);

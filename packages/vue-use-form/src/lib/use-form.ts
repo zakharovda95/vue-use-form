@@ -67,7 +67,7 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
     strict = false,
     clearErrorsOnUpdate = false,
     checkSchemaOnUpdate = false,
-    errorSource = 'server',
+    errorSource = 'manual',
     schema,
   } = options;
 

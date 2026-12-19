@@ -85,8 +85,8 @@ export interface UseFormOptions<Shallow extends boolean = boolean, Output = unkn
   clearErrorsOnUpdate?: boolean;
   /** Запускает проверку по заданной схеме после редактирования данных. По умолчанию `false`. */
   checkSchemaOnUpdate?: boolean;
-  /** При `'schema'` валидация обновляет `formErrors`. По умолчанию `'server'`, и список заполняет приложение. */
-  errorSource?: 'server' | 'schema';
+  /** При `'schema'` валидация обновляет `formErrors`. По умолчанию `'manual'`, и список заполняет приложение. */
+  errorSource?: 'manual' | 'schema';
   /** Схема Standard Schema для проверки данных формы. */
   schema?: StandardSchemaV1<unknown, Output>;
 }

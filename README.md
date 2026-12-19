@@ -31,13 +31,18 @@ reset();
 npm ci
 npm run dev
 npm run check
-npm pack --dry-run
+npm pack --dry-run -w packages/vue-use-form
 ```
 
-`dev` пересобирает ESM при изменениях в исходниках. `build` собирает ESM и декларации TypeScript в `dist/`. `check` запускает ESLint, проверку Prettier, TypeScript и тесты Vitest через публичный импорт пакета. Для автоформатирования используй `npm run format`.
+`npm run dev` запускает песочницу с горячим обновлением исходников библиотеки. Меняй `packages/playground/src/App.vue`. Пример работает локально и не отправляет данные.
+
+- `npm run build` собирает библиотеку и декларации в `packages/vue-use-form/dist/`.
+- `npm run dev:lib` пересобирает ESM при изменениях.
+- `npm run build:playground` собирает библиотеку и затем приложение через публичный импорт.
+- `npm run check` запускает ESLint, Prettier, TypeScript, Vitest и сборку обоих пакетов. Для автоформатирования используй `npm run format`.
 
 ## Версии
 
 Первая публикация запланирована с версией `1.0.0`. Для следующих релизов используй `npm run release:patch`, `npm run release:minor` или `npm run release:major`. Те же команды доступны через `bash scripts/bump-version.sh patch|minor|major` с одним аргументом.
 
-Команды запускают проверки и обновляют `package.json` и `package-lock.json`. Коммит, тег и публикация выполняются отдельно.
+Команды запускают проверки и обновляют `packages/vue-use-form/package.json` и `package-lock.json`. Коммит, тег и публикация выполняются отдельно.

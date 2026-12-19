@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "vite.config.ts"]
+  "include": ["packages/vue-use-form/src/**/*.ts", "packages/*/vite.config.ts"]
 }
