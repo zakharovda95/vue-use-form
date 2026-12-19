@@ -15,6 +15,8 @@ useHead({ titleTemplate: '%s · vue-use-form', title: 'Документация'
           <span class="hidden sm:inline">Документация</span>
         </UButton>
 
+        <UColorModeSwitch aria-label="Тёмная тема" />
+
         <UButton
           to="https://github.com/zakharovda95/vue-use-form"
           color="neutral"

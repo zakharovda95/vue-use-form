@@ -2,3 +2,25 @@
   --container-docs: 76rem;
   --breakpoint-panels: 72rem;
 }
+
+/* Палитра nuxt.com — https://github.com/nuxt/nuxt.com/blob/main/app/assets/css/main.css */
+html:root {
+  --ui-color-primary-50: #effdf5;
+  --ui-color-primary-100: #d9fbe8;
+  --ui-color-primary-200: #b3f5d1;
+  --ui-color-primary-300: #75edae;
+  --ui-color-primary-400: #00dc82;
+  --ui-color-primary-500: #00c16a;
+  --ui-color-primary-600: #00a155;
+  --ui-color-primary-700: #007f45;
+  --ui-color-primary-800: #016538;
+  --ui-color-primary-900: #0a5331;
+  --ui-color-primary-950: #052e16;
+}
+
+html.dark {
+  --ui-bg: var(--ui-color-neutral-950);
+  --ui-bg-muted: var(--ui-color-neutral-900);
+  --ui-bg-elevated: var(--ui-color-neutral-900);
+  --ui-bg-accented: var(--ui-color-neutral-800);
+}
