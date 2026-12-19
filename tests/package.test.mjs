@@ -143,6 +143,37 @@ test('Замена элемента сохраняет ошибки соседе
   expect(form.formErrors.value).toEqual([]);
 });
 
+test('После set очистка ошибок учитывает новые данные, даже если ошибки сохранены.', () => {
+  const form = useForm({ name: 'Анна', age: 20 }, { clearErrorsOnUpdate: true, strict: true });
+  const data = form.formData;
+  const nameError = { path: [{ key: 'name' }], message: 'Имя занято' };
+  const ageError = { path: ['age'], message: 'Укажите возраст' };
+  form.formErrors.value = [nameError, ageError];
+
+  form.set({ age: 21, name: 'Вера' }, { clearErrors: false, setAsInitial: true });
+  expect(form.formData).toBe(data);
+  expect(Object.keys(data)).toEqual(['age', 'name']);
+  expect(form.isDirty.value).toBe(false);
+  expect(form.formErrors.value).toEqual([nameError, ageError]);
+
+  data.age = 20;
+  expect(form.formErrors.value).toEqual([nameError]);
+  data.name = 'Анна';
+  expect(form.formErrors.value).toEqual([]);
+  form.reset();
+  expect(data).toEqual({ age: 21, name: 'Вера' });
+});
+
+test('Перестановка одинаковых по значению объектов очищает ошибки всего массива.', () => {
+  const form = useForm({ items: [{ id: 1 }, { id: 1 }] }, { clearErrorsOnUpdate: true });
+  const general = { message: 'Ошибка формы' };
+  form.formErrors.value = [general, { path: ['items', 0, 'id'], message: 'Повтор' }];
+
+  form.formData.items.reverse();
+  expect(form.isDirty.value).toBe(false);
+  expect(form.formErrors.value).toEqual([general]);
+});
+
 test('Результат проверки устаревает после правки, замены или сброса данных.', async () => {
   const pending = [];
   const schema = makeSchema(data => new Promise(resolve => pending.push({ data, resolve })));

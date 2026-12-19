@@ -316,3 +316,22 @@ export function findChanges(before: Snapshot, after: Snapshot, pendingMoves: Map
   visit(before.data, after.data, []);
   return changes;
 }
+
+/**
+ * Переносит поля подготовленной копии в реактивный объект с сохранением порядка ключей.
+ *
+ * @example
+ * const data = { name: 'Анна' };
+ * replaceFields(data, { age: 21 }); // data содержит только поле age.
+ */
+export function replaceFields(target: FormRecord, next: FormRecord) {
+  const nextKeys = keys(next);
+  const currentKeys = keys(target);
+  const preserveKeys =
+    nextKeys.length === currentKeys.length && nextKeys.every((key, index) => key === currentKeys[index]);
+
+  if (!preserveKeys) {
+    for (const key of currentKeys) delete target[key];
+  }
+  for (const key of nextKeys) target[key] = next[key];
+}
