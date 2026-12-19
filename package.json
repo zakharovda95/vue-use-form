@@ -6,14 +6,14 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w playground",
+    "dev": "npm run dev -w site",
     "build": "npm run build -w packages/vue-use-form",
-    "typecheck": "tsc --noEmit && npm run typecheck -w playground",
-    "lint": "eslint .",
+    "typecheck": "npm run build && tsc --noEmit && npm run typecheck -w site",
+    "lint": "eslint . --ignore-pattern packages/site/** && npm run lint -w site",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "npm run build && vitest run && tsc -p tests/tsconfig.json",
-    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build -w playground",
+    "check": "npm run lint && npm run format:check && npm run typecheck && npm test && npm run build -w site",
     "prerelease:patch": "npm run check",
     "release:patch": "npm --no-git-tag-version version patch -w packages/vue-use-form",
     "prerelease:minor": "npm run check",
@@ -21,7 +21,7 @@
     "prerelease:major": "npm run check",
     "release:major": "npm --no-git-tag-version version major -w packages/vue-use-form",
     "dev:lib": "npm run dev -w packages/vue-use-form",
-    "build:playground": "npm run build && npm run build -w playground"
+    "build:site": "npm run build && npm run build -w site"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { useForm } from '@zakharovda95/vue-use-form';
 import { computed, reactive, ref, watch } from 'vue';
+import { useForm } from '@zakharovda95/vue-use-form';
 import { z } from 'zod';
+
+import { firstErrorMessage } from '~/utils/firstErrorMessage';
 
 import CasePanel from './CasePanel.vue';
 
@@ -95,7 +97,7 @@ async function check() {
     <form @submit.prevent="check">
       <h3>Доставка</h3>
       <label>Город<input v-model="form.formData.city" /></label>
-      <p class="error">{{ form.formErrors[0]?.message }}</p>
+      <p class="error">{{ firstErrorMessage(form.formErrors) }}</p>
       <div class="actions">
         <button>Проверить</button
         ><button

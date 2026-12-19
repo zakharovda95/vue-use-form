@@ -1,10 +1,14 @@
 <script setup lang="ts">
-import { type StandardSchemaV1, useForm } from '@zakharovda95/vue-use-form';
 import { computed, reactive, shallowRef, watch } from 'vue';
+import type { StandardSchemaV1 } from '@standard-schema/spec';
+import { useForm } from '@zakharovda95/vue-use-form';
 import { z } from 'zod';
 
+import { firstErrorMessage } from '~/utils/firstErrorMessage';
+
+import { useToggle } from '../../composables/useToggle.js';
+
 import CasePanel from './CasePanel.vue';
-import { useToggle } from './useToggle.js';
 
 const nameSchema = z.object({ name: z.string().trim().min(2, 'Введите минимум два символа') });
 const validateResult = shallowRef<StandardSchemaV1.Result<{ name: string }>>();
@@ -68,7 +72,7 @@ const { formData, formErrors, validate } = useForm(
     <form @submit.prevent="form.validate()">
       <h3>Имя</h3>
       <label>Минимум два символа<input v-model="form.formData.name" :aria-invalid="!!form.formErrors.length" /></label>
-      <p class="error" aria-live="polite">{{ form.formErrors[0]?.message }}</p>
+      <p class="error" aria-live="polite">{{ firstErrorMessage(form.formErrors) }}</p>
       <div class="actions">
         <button>Проверить</button
         ><button

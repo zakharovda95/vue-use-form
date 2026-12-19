@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { StandardSchemaV1 } from '@zakharovda95/vue-use-form';
 import { defineAsyncComponent } from 'vue';
+import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 const CodeExample = defineAsyncComponent(() => import('./CodeExample.vue'));
 

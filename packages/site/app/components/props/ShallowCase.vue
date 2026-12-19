@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useForm } from '@zakharovda95/vue-use-form';
 import { computed, reactive, ref } from 'vue';
+import { useForm } from '@zakharovda95/vue-use-form';
 
 import CasePanel from './CasePanel.vue';
 

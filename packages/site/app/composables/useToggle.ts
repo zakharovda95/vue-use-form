@@ -1,5 +1,5 @@
-import type { StandardSchemaV1 } from '@zakharovda95/vue-use-form';
 import { computed, ref, watch } from 'vue';
+import type { StandardSchemaV1 } from '@standard-schema/spec';
 
 type ExampleForm<T> = {
   formData: T;
@@ -19,7 +19,7 @@ export function useToggle<T extends object, F extends ExampleForm<T>>(
   initial = false,
 ) {
   const enabled = ref(initial);
-  const form = computed(() => (enabled.value ? on : off));
+  const form = computed<F>(() => (enabled.value ? on : off));
   watch(
     form,
     (next, previous) => {

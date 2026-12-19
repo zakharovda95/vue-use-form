@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { useForm } from '@zakharovda95/vue-use-form';
 import { computed, reactive } from 'vue';
+import { useForm } from '@zakharovda95/vue-use-form';
+
+import { useToggle } from '../../composables/useToggle.js';
 
 import CasePanel from './CasePanel.vue';
-import { useToggle } from './useToggle.js';
 
 const initial = { profile: { name: 'Анна', city: 'Казань' } };
 const { enabled, form } = useToggle(reactive(useForm(initial)), reactive(useForm(initial, { strict: true })));

@@ -34,11 +34,11 @@ npm run check
 npm pack --dry-run -w packages/vue-use-form
 ```
 
-`npm run dev` запускает песочницу с горячим обновлением исходников библиотеки. Меняй `packages/playground/src/App.vue`. Пример работает локально и не отправляет данные.
+`npm run dev` запускает сайт на Nuxt 4 с горячим обновлением исходников библиотеки. Страницы находятся в `packages/site/app/pages/`, интерактивные примеры — в `packages/site/app/components/props/`. Данные форм остаются в браузере.
 
 - `npm run build` собирает библиотеку и декларации в `packages/vue-use-form/dist/`.
 - `npm run dev:lib` пересобирает ESM при изменениях.
-- `npm run build:playground` собирает библиотеку и затем приложение через публичный импорт.
+- `npm run build:site` собирает библиотеку и затем пререндерит сайт через публичный импорт. Для публикации на статическом хостинге используй содержимое `packages/site/.output/public/`.
 - `npm run check` запускает ESLint, Prettier, TypeScript, Vitest и сборку обоих пакетов. Для автоформатирования используй `npm run format`.
 
 ## Версии

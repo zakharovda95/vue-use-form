@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { useForm } from '@zakharovda95/vue-use-form';
 import { computed, reactive, shallowRef, watch } from 'vue';
+import { useForm } from '@zakharovda95/vue-use-form';
 import { z } from 'zod';
 
+import { useToggle } from '../../composables/useToggle.js';
+
 import CasePanel from './CasePanel.vue';
-import { useToggle } from './useToggle.js';
 
 const rules = [
   { field: 'name', valid: (value: string) => value.length >= 2, message: 'Введите минимум два символа' },

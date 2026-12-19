@@ -1,18 +1,7 @@
-<script lang="ts">
-import { createHighlighterCoreSync } from 'shiki/core';
-import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
-import vue from 'shiki/langs/vue.mjs';
-import theme from 'shiki/themes/github-dark.mjs';
-
-const highlighter = createHighlighterCoreSync({
-  langs: [vue],
-  themes: [theme],
-  engine: createJavaScriptRegexEngine(),
-});
-</script>
-
 <script setup lang="ts">
 import { computed, onUnmounted, ref, watch } from 'vue';
+
+import { highlighter } from '~/utils/highlighter';
 
 const props = defineProps<{ option: string; source: string }>();
 const code = computed(() => {

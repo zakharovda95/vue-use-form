@@ -1,0 +1,117 @@
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source('../../');
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f9f9;
+  color: #182c36;
+  font:
+    16px system-ui,
+    sans-serif;
+}
+a {
+  color: #067567;
+  text-underline-offset: 4px;
+}
+.wrap {
+  width: min(1180px, 92%);
+  margin: auto;
+}
+.bar {
+  background: white;
+  border-bottom: 1px solid #dce7e4;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.bar nav,
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.bar nav {
+  min-height: 66px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.bar a,
+.docs aside a {
+  text-decoration: none;
+  color: inherit;
+}
+.bar a:hover,
+.docs aside a:hover,
+.docs aside .router-link-exact-active {
+  color: #067567;
+}
+.brand {
+  margin-right: auto;
+  gap: 10px;
+  font-size: 19px;
+  letter-spacing: -0.6px;
+}
+.docs {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 5%;
+  padding: 48px 0;
+}
+.docs aside nav {
+  position: sticky;
+  top: 104px;
+  display: grid;
+  gap: 4px;
+  font-size: 15px;
+}
+.docs aside strong {
+  margin: 18px 12px 8px;
+}
+.docs aside a {
+  padding: 9px 12px;
+  border-radius: 8px;
+}
+.docs aside .router-link-exact-active {
+  background: #dbf2eb;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 10px 0 24px;
+  font-size: 40px;
+  letter-spacing: -0.04em;
+}
+@media (max-width: 850px) {
+  .docs {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 30px;
+    padding: 28px 0;
+  }
+  .docs aside nav {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .docs aside strong {
+    display: none;
+  }
+  .bar nav {
+    gap: 10px;
+    font-size: 13px;
+  }
+  .brand {
+    font-size: 16px;
+    gap: 5px;
+  }
+}
+@media (max-width: 420px) {
+  .brand svg {
+    display: none;
+  }
+  .bar nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px 0;
+  }
+}
