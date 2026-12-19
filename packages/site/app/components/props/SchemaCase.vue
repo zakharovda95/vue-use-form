@@ -29,6 +29,7 @@ const schema = z.object({
 const initial = {
   profile: { name: 'Анна', city: 'Казань' },
 };
+
 const { enabled, form } = useToggle(
   reactive(useForm(initial)),
   reactive(useForm(initial, { schema, errorSource: 'schema' })),
@@ -36,6 +37,7 @@ const { enabled, form } = useToggle(
 );
 
 const validateResult = shallowRef<Awaited<ReturnType<typeof form.value.validate>>>();
+
 watch(enabled, () => {
   validateResult.value = undefined;
 });
@@ -56,6 +58,7 @@ async function check() {
     .filter(({ field, valid }) => !valid(current.formData.profile[field].trim()))
     .map(({ field, message }) => ({ path: ['profile', field], message }));
 }
+
 const source = computed(
   () => `${
     enabled.value
@@ -97,6 +100,7 @@ function check() {
 </template>`,
 );
 </script>
+
 <template>
   <CasePanel
     option="schema"
@@ -125,27 +129,46 @@ function check() {
     :source="source"
     :validate-result="enabled ? (validateResult ?? null) : undefined"
   >
-    <template #beforeDescription
-      ><div class="modes">
-        <label><input v-model="enabled" type="radio" :value="true" /> Standard Schema (Zod)</label
-        ><label><input v-model="enabled" type="radio" :value="false" /> Пользовательская схема ошибок</label>
-      </div></template
-    >
-    <template v-if="enabled" #note>
-      <p class="note">
-        При <code>errorSource: 'schema'</code> метод <code>validate()</code> автоматически записывает ошибки схемы в
-        <code>formErrors</code>.
-      </p>
+    <template #beforeDescription>
+      <URadioGroup
+        aria-label="schema"
+        orientation="horizontal"
+        class="[&_fieldset]:flex-wrap"
+        :model-value="String(enabled)"
+        :items="[
+          { value: 'true', label: 'Standard Schema (Zod)' },
+          { value: 'false', label: 'Пользовательская схема ошибок' },
+        ]"
+        @update:model-value="enabled = $event === 'true'"
+      />
     </template>
-    <form @submit.prevent="check">
-      <h3>Профиль</h3>
-      <label>Имя<input v-model="form.formData.profile.name" /></label>
-      <p id="name-feedback" class="error">{{ form.formErrors.find(issue => issue.path?.[1] === 'name')?.message }}</p>
-      <label>Город<input v-model="form.formData.profile.city" /></label>
-      <p id="city-feedback" class="error">{{ form.formErrors.find(issue => issue.path?.[1] === 'city')?.message }}</p>
-      <div class="actions">
-        <button>Проверить</button
-        ><button
+
+    <template v-if="enabled" #note>
+      <UAlert variant="soft" icon="i-lucide-info">
+        <template #description>
+          При <code>errorSource: 'schema'</code> метод <code>validate()</code> автоматически записывает ошибки схемы в
+          <code>formErrors</code>.
+        </template>
+      </UAlert>
+    </template>
+
+    <form class="space-y-5" @submit.prevent="check">
+      <h3 class="text-highlighted text-lg font-semibold">Профиль</h3>
+
+      <UFormField label="Имя" :error="form.formErrors.find(issue => issue.path?.[1] === 'name')?.message">
+        <UInput v-model="form.formData.profile.name" class="w-full" />
+      </UFormField>
+
+      <UFormField label="Город" :error="form.formErrors.find(issue => issue.path?.[1] === 'city')?.message">
+        <UInput v-model="form.formData.profile.city" class="w-full" />
+      </UFormField>
+
+      <div class="flex flex-wrap gap-2">
+        <UButton type="submit">Проверить</UButton>
+
+        <UButton
+          color="neutral"
+          variant="soft"
           type="button"
           @click="
             form.reset();
@@ -153,8 +176,8 @@ function check() {
           "
         >
           Сбросить
-        </button>
+        </UButton>
       </div>
-    </form></CasePanel
-  >
+    </form>
+  </CasePanel>
 </template>

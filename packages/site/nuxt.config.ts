@@ -1,12 +1,10 @@
 import { fileURLToPath } from 'node:url';
 
-import tailwindcss from '@tailwindcss/vite';
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
-  modules: ['@nuxt/eslint'],
-  vite: { plugins: [tailwindcss()] },
+  modules: ['@nuxt/eslint', '@nuxt/ui'],
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css', '~/assets/css/examples.css'],
+  css: ['~/assets/css/main.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'ru' },

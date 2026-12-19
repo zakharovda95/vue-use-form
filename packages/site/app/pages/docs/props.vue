@@ -9,17 +9,23 @@ import StrictCase from '../../components/props/StrictCase.vue';
 definePageMeta({ layout: 'docs' });
 useHead({ title: 'Props' });
 </script>
+
 <template>
-  <div class="examples">
-    <h1>Props</h1>
-    <nav>
-      <a
+  <div class="min-w-0">
+    <h1 class="text-highlighted mb-5 text-4xl font-bold tracking-tight">Props</h1>
+
+    <nav class="flex flex-wrap gap-2" aria-label="Параметры формы">
+      <UButton
         v-for="option in ['errorSource', 'schema', 'checkSchemaOnUpdate', 'clearErrorsOnUpdate', 'strict', 'shallow']"
         :key="option"
-        :href="'#' + option"
-        >{{ option }}</a
+        variant="soft"
+        size="sm"
+        :to="'#' + option"
       >
+        {{ option }}
+      </UButton>
     </nav>
+
     <ErrorSourceCase />
     <SchemaCase />
     <CheckSchemaCase />

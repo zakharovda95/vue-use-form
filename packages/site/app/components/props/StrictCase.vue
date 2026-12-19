@@ -7,6 +7,7 @@ import { useToggle } from '../../composables/useToggle.js';
 import CasePanel from './CasePanel.vue';
 
 const initial = { profile: { name: 'Анна', city: 'Казань' } };
+
 const { enabled, form } = useToggle(reactive(useForm(initial)), reactive(useForm(initial, { strict: true })));
 
 /**
@@ -19,6 +20,7 @@ function reverseKeys() {
   const { name, city } = profile;
   form.value.formData.profile = Object.keys(profile)[0] === 'name' ? { city, name } : { name, city };
 }
+
 const source = computed(
   () => `const { formData, isDirty } = useForm(
   { profile: { name: 'Анна', city: 'Казань' } },
@@ -33,6 +35,7 @@ const source = computed(
 </template>`,
 );
 </script>
+
 <template>
   <CasePanel
     option="strict"
@@ -42,15 +45,25 @@ const source = computed(
     :form="form"
     :source="source"
   >
-    <template #settings
-      ><label><input v-model="enabled" type="checkbox" /> Учитывать порядок ключей</label></template
-    >
-    <form @submit.prevent="reverseKeys">
-      <h3>Профиль</h3>
-      <label>Имя<input v-model="form.formData.profile.name" /></label>
-      <label>Город<input v-model="form.formData.profile.city" /></label>
-      <div class="actions">
-        <button>Поменять порядок ключей</button><button type="button" @click="form.reset()">Сбросить</button>
+    <template #settings>
+      <UCheckbox v-model="enabled" label="Учитывать порядок ключей" />
+    </template>
+
+    <form class="space-y-5" @submit.prevent="reverseKeys">
+      <h3 class="text-highlighted text-lg font-semibold">Профиль</h3>
+
+      <UFormField label="Имя">
+        <UInput v-model="form.formData.profile.name" class="w-full" />
+      </UFormField>
+
+      <UFormField label="Город">
+        <UInput v-model="form.formData.profile.city" class="w-full" />
+      </UFormField>
+
+      <div class="flex flex-wrap gap-2">
+        <UButton type="submit">Поменять порядок ключей</UButton>
+
+        <UButton color="neutral" variant="soft" type="button" @click="form.reset()">Сбросить</UButton>
       </div>
     </form>
   </CasePanel>

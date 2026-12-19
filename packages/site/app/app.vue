@@ -1,25 +1,32 @@
 <script setup lang="ts">
 useHead({ titleTemplate: '%s · vue-use-form', title: 'Документация' });
 </script>
+
 <template>
-  <header class="bar">
-    <nav class="wrap">
-      <NuxtLink to="/" class="brand"
-        ><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
-          <rect width="32" height="32" rx="9" fill="#08765e" />
-          <path
-            d="M7 16l6 6L25 10"
-            stroke="white"
-            fill="none"
-            stroke-width="3.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          /></svg
-        >vue-use-form</NuxtLink
-      >
-      <NuxtLink to="/docs/props">Документация</NuxtLink>
-      <a href="https://github.com/zakharovda95/vue-use-form" aria-label="GitHub">GitHub ↗</a>
-    </nav>
-  </header>
-  <NuxtLayout><NuxtPage /></NuxtLayout>
+  <UApp>
+    <header class="border-default bg-default/95 sticky top-0 z-40 border-b backdrop-blur">
+      <UContainer class="max-w-docs flex h-16 items-center gap-2 sm:gap-5">
+        <ULink to="/" class="text-highlighted mr-auto flex items-center gap-2 font-bold sm:text-lg">
+          <UIcon name="i-lucide-square-check" class="text-primary size-6" />
+          vue-use-form
+        </ULink>
+
+        <UButton to="/docs/props" variant="link" color="neutral" aria-label="Документация" icon="i-lucide-book-open">
+          <span class="hidden sm:inline">Документация</span>
+        </UButton>
+
+        <UButton
+          to="https://github.com/zakharovda95/vue-use-form"
+          color="neutral"
+          variant="ghost"
+          aria-label="GitHub"
+          icon="i-lucide-github"
+        />
+      </UContainer>
+    </header>
+
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </UApp>
 </template>

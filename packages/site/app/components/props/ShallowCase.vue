@@ -8,7 +8,9 @@ type Address = { address: { apartment?: string } };
 const enabled = ref(false);
 const full = reactive(useForm<Address>({ address: { apartment: '' } }, { shallow: false }));
 const partial = reactive(useForm<Address>({ address: {} }, { shallow: true }));
+
 const form = computed(() => (enabled.value ? partial : full));
+
 const source = computed(
   () => `type Address = { address: { apartment?: string } }
 
@@ -22,6 +24,7 @@ const { formData } = useForm<Address>(
 </template>`,
 );
 </script>
+
 <template>
   <CasePanel
     option="shallow"
@@ -49,54 +52,54 @@ const { formData } = useForm<Address>(
     :source="source"
   >
     <template #beforeDescription>
-      <div class="modes">
-        <label><input v-model="enabled" type="radio" :value="false" /> false — все уровни</label>
-        <label><input v-model="enabled" type="radio" :value="true" /> true — только верхний уровень</label>
-      </div>
+      <URadioGroup
+        aria-label="shallow"
+        orientation="horizontal"
+        class="[&_fieldset]:flex-wrap"
+        :model-value="String(enabled)"
+        :items="[
+          { value: 'false', label: 'false — все уровни' },
+          { value: 'true', label: 'true — только верхний уровень' },
+        ]"
+        @update:model-value="enabled = $event === 'true'"
+      />
     </template>
+
     <template #note>
-      <p class="note">
-        <strong>Важно. <code>shallow</code> влияет только на типизацию.</strong>
-        В обоих режимах вложенные поля остаются реактивными. Форма не добавляет пропущенные поля автоматически.
-      </p>
-      <div class="example">
+      <UAlert variant="soft" icon="i-lucide-info">
+        <template #description>
+          <strong>Важно. <code>shallow</code> влияет только на типизацию.</strong>
+          В обоих режимах вложенные поля остаются реактивными. Форма не добавляет пропущенные поля автоматически.
+        </template>
+      </UAlert>
+
+      <div class="bg-muted grid gap-2 rounded-lg p-4">
         <code>type Address = { address: { apartment?: string } }</code>
         <code>useForm&lt;Address&gt;({ address: {} }, { shallow: {{ enabled }} })</code>
-        <strong :class="{ invalid: !enabled }">{{
-          enabled
-            ? 'TypeScript принимает пустой объект address.'
-            : 'Ошибка TypeScript — в address нет обязательного поля apartment.'
-        }}</strong>
+        <strong :class="enabled ? 'text-success' : 'text-error'">
+          {{
+            enabled
+              ? 'TypeScript принимает пустой объект address.'
+              : 'Ошибка TypeScript — в address нет обязательного поля apartment.'
+          }}
+        </strong>
         <span v-if="!enabled">Передайте <code>{ address: { apartment: '' } }</code>, как в форме ниже.</span>
       </div>
     </template>
-    <form @submit.prevent>
-      <h3>Адрес</h3>
-      <label>Квартира<input v-model="form.formData.address.apartment" placeholder="Например, 42" /></label>
-      <button type="button" @click="form.reset()">Сбросить адрес</button>
+
+    <form class="space-y-5" @submit.prevent>
+      <h3 class="text-highlighted text-lg font-semibold">Адрес</h3>
+
+      <UFormField label="Квартира">
+        <UInput v-model="form.formData.address.apartment" class="w-full" placeholder="Например, 42" />
+      </UFormField>
+
+      <UButton color="neutral" variant="soft" type="button" @click="form.reset()">Сбросить адрес</UButton>
     </form>
+
     <template #state>
       <code>Тип address.apartment — {{ enabled ? 'string | undefined' : 'string' }}</code>
       <pre>address.apartment = {{ JSON.stringify(form.formData.address.apartment) ?? 'undefined' }}</pre>
     </template>
   </CasePanel>
 </template>
-
-<style scoped>
-.example {
-  display: grid;
-  gap: 8px;
-  padding: 16px;
-  margin-block: 16px;
-  background: white;
-  border-radius: 10px;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-.example strong {
-  color: #067567;
-}
-.example .invalid {
-  color: #b42318;
-}
-</style>

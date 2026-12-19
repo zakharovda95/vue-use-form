@@ -11,6 +11,7 @@ import { useToggle } from '../../composables/useToggle.js';
 import CasePanel from './CasePanel.vue';
 
 const nameSchema = z.object({ name: z.string().trim().min(2, 'Введите минимум два символа') });
+
 const validateResult = shallowRef<StandardSchemaV1.Result<{ name: string }>>();
 const schema: StandardSchemaV1<unknown, { name: string }> = {
   '~standard': {
@@ -22,15 +23,19 @@ const schema: StandardSchemaV1<unknown, { name: string }> = {
     },
   },
 };
+
 const initial = { name: 'Анна' };
+
 const { enabled, form } = useToggle(
   reactive(useForm(initial, { schema, errorSource: 'schema' })),
   reactive(useForm(initial, { schema, errorSource: 'schema', checkSchemaOnUpdate: true })),
   true,
 );
+
 watch(enabled, () => {
   validateResult.value = undefined;
 });
+
 const source = computed(
   () => `const schema = z.object({ name: z.string().trim().min(2) })
 const { formData, formErrors, validate } = useForm(
@@ -50,6 +55,7 @@ const { formData, formErrors, validate } = useForm(
 </template>`,
 );
 </script>
+
 <template>
   <CasePanel
     option="checkSchemaOnUpdate"
@@ -61,21 +67,33 @@ const { formData, formErrors, validate } = useForm(
     :validate-result="validateResult ?? null"
   >
     <template #note>
-      <p class="note">
-        <strong>Важно.</strong> Передайте схему валидации в параметр <code>schema</code>. Без неё проверка при вводе не
-        запустится даже при <code>checkSchemaOnUpdate: true</code>.
-      </p>
+      <UAlert variant="soft" icon="i-lucide-info">
+        <template #description>
+          <div class="space-y-2 leading-6 [&_a]:underline [&_ul]:list-disc [&_ul]:pl-5">
+            <strong>Важно.</strong> Передайте схему валидации в параметр <code>schema</code>. Без неё проверка при вводе
+            не запустится даже при <code>checkSchemaOnUpdate: true</code>.
+          </div>
+        </template>
+      </UAlert>
     </template>
-    <template #settings
-      ><label><input v-model="enabled" type="checkbox" /> Валидация при вводе</label></template
-    >
-    <form @submit.prevent="form.validate()">
-      <h3>Имя</h3>
-      <label>Минимум два символа<input v-model="form.formData.name" :aria-invalid="!!form.formErrors.length" /></label>
-      <p class="error" aria-live="polite">{{ firstErrorMessage(form.formErrors) }}</p>
-      <div class="actions">
-        <button>Проверить</button
-        ><button
+
+    <template #settings>
+      <UCheckbox v-model="enabled" label="Валидация при вводе" />
+    </template>
+
+    <form class="space-y-5" @submit.prevent="form.validate()">
+      <h3 class="text-highlighted text-lg font-semibold">Имя</h3>
+
+      <UFormField label="Минимум два символа" :error="firstErrorMessage(form.formErrors)">
+        <UInput v-model="form.formData.name" class="w-full" />
+      </UFormField>
+
+      <div class="flex flex-wrap gap-2">
+        <UButton type="submit">Проверить</UButton>
+
+        <UButton
+          color="neutral"
+          variant="soft"
           type="button"
           @click="
             form.reset();
@@ -83,7 +101,7 @@ const { formData, formErrors, validate } = useForm(
           "
         >
           Сбросить
-        </button>
+        </UButton>
       </div>
     </form>
   </CasePanel>

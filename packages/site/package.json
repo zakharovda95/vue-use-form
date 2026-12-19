@@ -11,6 +11,8 @@
     "format": "prettier --write app nuxt.config.ts eslint.config.mjs"
   },
   "dependencies": {
+    "@iconify-json/lucide": "1.2.168",
+    "@nuxt/ui": "4.13.3",
     "@zakharovda95/vue-use-form": "*",
     "nuxt": "4.7.1",
     "shiki": "4.6.1",

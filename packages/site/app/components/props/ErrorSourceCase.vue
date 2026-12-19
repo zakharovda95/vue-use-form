@@ -8,16 +8,21 @@ import { firstErrorMessage } from '~/utils/firstErrorMessage';
 import CasePanel from './CasePanel.vue';
 
 const schema = z.object({ city: z.string().trim().min(1, 'Укажите город') });
+
 const initial = { city: '' };
 const manual = reactive(useForm(initial, { schema, errorSource: 'manual' }));
 const automatic = reactive(useForm(initial, { schema, errorSource: 'schema' }));
 const fromSchema = ref(false);
+
 const form = computed(() => (fromSchema.value ? automatic : manual));
+
 const validateResult = ref<Awaited<ReturnType<typeof manual.validate>>>();
+
 watch(form, (next, previous) => {
   next.set(previous.formData);
   validateResult.value = undefined;
 });
+
 /**
  * Показывает, заменяет ли результат проверки ранее заданную ошибку.
  * @example
@@ -28,6 +33,7 @@ async function check() {
   current.formErrors = [{ path: ['city'], message: 'Доставка недоступна' }];
   validateResult.value = await current.validate();
 }
+
 const source = computed(
   () => `import { ref } from 'vue'
 
@@ -56,6 +62,7 @@ async function check() {
 </template>`,
 );
 </script>
+
 <template>
   <CasePanel
     option="errorSource"
@@ -84,23 +91,36 @@ async function check() {
     :validate-result="validateResult ?? null"
   >
     <template #beforeDescription>
-      <div class="modes">
-        <label><input v-model="fromSchema" type="radio" :value="false" /> manual — ошибки приложения</label>
-        <label><input v-model="fromSchema" type="radio" :value="true" /> schema — ошибки схемы</label>
-      </div>
+      <URadioGroup
+        aria-label="errorSource"
+        orientation="horizontal"
+        class="[&_fieldset]:flex-wrap"
+        :model-value="String(fromSchema)"
+        :items="[
+          { value: 'false', label: 'manual — ошибки приложения' },
+          { value: 'true', label: 'schema — ошибки схемы' },
+        ]"
+        @update:model-value="fromSchema = $event === 'true'"
+      />
     </template>
-    <template #note
-      ><p>
-        Перед каждой проверкой приложение записывает в <code>formErrors</code> ошибку «Доставка недоступна».
-      </p></template
-    >
-    <form @submit.prevent="check">
-      <h3>Доставка</h3>
-      <label>Город<input v-model="form.formData.city" /></label>
-      <p class="error">{{ firstErrorMessage(form.formErrors) }}</p>
-      <div class="actions">
-        <button>Проверить</button
-        ><button
+
+    <template #note>
+      <p>Перед каждой проверкой приложение записывает в <code>formErrors</code> ошибку «Доставка недоступна».</p>
+    </template>
+
+    <form class="space-y-5" @submit.prevent="check">
+      <h3 class="text-highlighted text-lg font-semibold">Доставка</h3>
+
+      <UFormField label="Город" :error="firstErrorMessage(form.formErrors)">
+        <UInput v-model="form.formData.city" class="w-full" />
+      </UFormField>
+
+      <div class="flex flex-wrap gap-2">
+        <UButton type="submit">Проверить</UButton>
+
+        <UButton
+          color="neutral"
+          variant="soft"
           type="button"
           @click="
             form.reset();
@@ -108,7 +128,7 @@ async function check() {
           "
         >
           Сбросить
-        </button>
+        </UButton>
       </div>
     </form>
   </CasePanel>

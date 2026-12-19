@@ -2,4 +2,6 @@
 definePageMeta({ layout: 'docs' });
 </script>
 
-<template><div /></template>
+<template>
+  <div />
+</template>
