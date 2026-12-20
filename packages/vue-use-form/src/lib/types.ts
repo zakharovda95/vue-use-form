@@ -108,6 +108,8 @@ export interface UseFormReturn<Data, Output = Data> {
   formErrors: Ref<readonly StandardSchemaV1.Issue[]>;
   /** Показывает, отличаются ли текущие данные от сохранённых исходных. */
   isDirty: ComputedRef<boolean>;
+  /** Показывает, ожидает ли форма результат последней асинхронной проверки схемы. */
+  isValidating: ComputedRef<boolean>;
   /**
    * Заменяет все данные формы. Передайте `setAsInitial: true`, чтобы `reset()`
    * возвращал форму к новым данным, а `isDirty` сравнивал с ними.

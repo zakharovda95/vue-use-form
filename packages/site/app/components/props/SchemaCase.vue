@@ -17,7 +17,9 @@ const schema = z.object({
       name: z.string().trim(),
       city: z.string().trim(),
     })
-    .superRefine((profile, context) => {
+    .superRefine(async (profile, context) => {
+      // Имитируем задержку сервера, чтобы состояние проверки было видно в примере.
+      await new Promise(resolve => globalThis.setTimeout(resolve, 700));
       for (const { field, valid, message } of rules) {
         if (!valid(profile[field])) context.addIssue({ code: 'custom', path: [field], message });
       }
@@ -73,13 +75,16 @@ const source = computed(
     enabled.value
       ? `const schema = z.object({
   profile: z.object({
-    name: z.string().trim().min(2).refine(name => name.toLowerCase() !== 'иван'),
+    name: z.string().trim().min(2).refine(async name => {
+      await new Promise(resolve => setTimeout(resolve, 700))
+      return name.toLowerCase() !== 'иван'
+    }, 'Это имя уже занято'),
     city: z.string().trim().min(1),
   }),
 })
 `
       : ''
-  }const { formData, formErrors${enabled.value ? ', validate' : ''} } = useForm(
+  }const { formData, formErrors${enabled.value ? ', isValidating, validate' : ''} } = useForm(
   { profile: { name: 'Анна', city: 'Казань' } },
   {
     ${enabled.value ? "schema,\n    errorSource: 'schema'," : "// schema не задана\n    errorSource: 'manual',"}
@@ -104,7 +109,7 @@ function check() {
 <template>
   <input v-model="formData.profile.name" />
   <input v-model="formData.profile.city" />
-  <button @click="${enabled.value ? 'validate' : 'check'}()">Проверить</button>
+  <button${enabled.value ? ' :disabled="isValidating"' : ''} @click="${enabled.value ? 'validate' : 'check'}()">Проверить</button>
   {{ formErrors }}
 </template>`,
 );
@@ -116,7 +121,7 @@ function check() {
     default-value="undefined"
     :description="
       enabled
-        ? 'В параметр schema можно передать любую схему валидации, совместимую со Standard Schema. В этом примере используется Zod. По кнопке «Проверить» метод validate() проверяет имя и город.'
+        ? 'В параметр schema можно передать любую схему валидации, совместимую со Standard Schema. В этом примере Zod проверяет имя и город с искусственной задержкой. Пока validate() ждёт результат, isValidating равен true.'
         : 'Параметр schema пропущен. По кнопке «Проверить» приложение само проверяет поля и записывает ошибки в formErrors. В каждой ошибке path указывает на поле, а message содержит текст для пользователя.'
     "
     :hint="[
@@ -161,6 +166,12 @@ function check() {
       </UAlert>
     </template>
 
+    <template v-if="enabled" #state>
+      <div>
+        <code>isValidating = {{ form.isValidating }}</code>
+      </div>
+    </template>
+
     <form class="space-y-5" @submit.prevent="check">
       <h3 class="text-highlighted text-lg font-semibold">Профиль</h3>
 
@@ -173,7 +184,7 @@ function check() {
       </UFormField>
 
       <div class="flex flex-wrap gap-2">
-        <UButton type="submit">Проверить</UButton>
+        <UButton type="submit" :loading="form.isValidating">Проверить</UButton>
 
         <UButton color="neutral" variant="soft" type="button" @click="reset">Сбросить</UButton>
       </div>

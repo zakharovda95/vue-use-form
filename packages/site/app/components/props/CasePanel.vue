@@ -9,7 +9,7 @@ defineProps<{
   description: string;
   defaultValue: string;
   hint: string | { action: string; result: string }[];
-  form: { formData: object; isDirty: boolean; formErrors: readonly StandardSchemaV1.Issue[] };
+  form: { formData: object; isDirty: boolean; isValidating: boolean; formErrors: readonly StandardSchemaV1.Issue[] };
   source: string;
   validateResult?: StandardSchemaV1.Result<unknown> | null | undefined;
 }>();
@@ -70,7 +70,9 @@ defineProps<{
         >
           <h3 class="text-lg font-semibold">Результат validate()</h3>
 
-          <template v-if="validateResult">
+          <p v-if="form.isValidating" role="status">Идёт проверка…</p>
+
+          <template v-else-if="validateResult">
             <code class="text-emerald-300">const validateResult = await validate()</code>
             <pre class="whitespace-pre-wrap">{{ JSON.stringify(validateResult, null, 2) }}</pre>
           </template>

@@ -75,6 +75,8 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
   const formData = reactive(clone(original.value));
   const formErrors = shallowRef<readonly StandardSchemaV1.Issue[]>([]);
   const isDirty = computed(() => !equal(formData, original.value, strict));
+  const pendingValidation = shallowRef<number>();
+  const isValidating = computed(() => pendingValidation.value !== undefined);
 
   const cleanup = clearErrorsOnUpdate ? createErrorCleanup(formData, formErrors) : undefined;
   let replacing = false;
@@ -83,7 +85,7 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
   const autoValidate = schema !== undefined && checkSchemaOnUpdate;
 
   /**
-   * Записывает ошибки схемы только для последней проверки, если данные с тех пор не менялись.
+   * Отслеживает ожидание последней асинхронной проверки и записывает её ошибки, если данные не менялись.
    *
    * @example
    * const form = useForm({ amount: 1 });
@@ -93,11 +95,21 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
     const request = ++validation;
     const version = revision;
     const data = clone(formData);
-    const result = schema ? await schema['~standard'].validate(data) : { value: data };
-    if (errorSource === 'schema' && request === validation && version === revision) {
-      formErrors.value = result.issues ?? [];
+    try {
+      const check = schema?.['~standard'].validate(data);
+      if (request === validation && version === revision) {
+        pendingValidation.value = check && 'then' in check && typeof check.then === 'function' ? request : undefined;
+      }
+      const result = check === undefined ? { value: data } : await check;
+      if (errorSource === 'schema' && request === validation && version === revision) {
+        formErrors.value = result.issues ?? [];
+      }
+      return result;
+    } finally {
+      if (request === validation || pendingValidation.value === request) {
+        pendingValidation.value = undefined;
+      }
     }
-    return result;
   }
 
   const trackValidation = schema && (autoValidate || errorSource === 'schema');
@@ -133,6 +145,7 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
    */
   function set(data: FormRecord, { setAsInitial = false, clearErrors = true }: SetOptions = {}) {
     const next = clone(data);
+    const previousValidation = validation;
     revision++;
     replacing = true;
     try {
@@ -142,6 +155,7 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
     } finally {
       cleanup?.reset();
       replacing = false;
+      if (validation === previousValidation) pendingValidation.value = undefined;
     }
   }
 
@@ -172,5 +186,5 @@ export function useForm(initial: object, options: UseFormOptions = {}) {
     Reflect.set(target, key, value);
   }
 
-  return { formData, formErrors, isDirty, set, reset, update, validate };
+  return { formData, formErrors, isDirty, isValidating, set, reset, update, validate };
 }

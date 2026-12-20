@@ -222,12 +222,15 @@ test('Результат проверки устаревает после пра
   expect(form.formErrors.value).toEqual([]);
   await nextTick();
   expect(pending.map(({ data }) => data.name)).toEqual(['', 'A']);
+  expect(form.isValidating.value).toBe(true);
   pending[0].resolve(invalid);
   expect(await validation).toBe(invalid);
+  expect(form.isValidating.value).toBe(true);
   expect(form.formErrors.value).toEqual([]);
 
   pending[1].resolve(invalid);
   await nextTick();
+  expect(form.isValidating.value).toBe(false);
   expect(form.formErrors.value).toEqual(invalid.issues);
 
   form.update('confirmation', 'A');
@@ -241,7 +244,9 @@ test('Результат проверки устаревает после пра
     () => form.reset(),
   ]) {
     const request = form.validate();
+    expect(form.isValidating.value).toBe(true);
     replace();
+    expect(form.isValidating.value).toBe(false);
     pending.at(-1).resolve(invalid);
     await request;
     expect(form.formErrors.value).toEqual([]);
@@ -340,7 +345,9 @@ test('В режиме schema проверка записывает ошибки 
   const issue = { path: ['amount'], message: 'Нужно число' };
   const schema = makeSchema(({ amount }) => (amount ? { value: Number(amount) } : { issues: [issue] }));
   const form = useForm({ amount: '' }, { schema, errorSource: 'schema' });
-  expect(await form.validate()).toEqual({ issues: [issue] });
+  const validation = form.validate();
+  expect(form.isValidating.value).toBe(false);
+  expect(await validation).toEqual({ issues: [issue] });
   expect(form.formErrors.value).toEqual([issue]);
   form.formData.amount = '7';
   await nextTick();
@@ -382,12 +389,28 @@ test('При параллельных проверках ошибки формы
   const pending = [];
   const schema = makeSchema(() => new Promise(resolve => pending.push(resolve)));
   const form = useForm({ name: 'Анна' }, { schema, errorSource: 'schema' });
+  expect(form.isValidating.value).toBe(false);
   const first = form.validate();
   const second = form.validate();
+  expect(form.isValidating.value).toBe(true);
   const issues = [{ path: ['name'], message: 'Ошибка второй проверки' }];
   pending[1]({ issues });
   await second;
+  expect(form.isValidating.value).toBe(false);
   pending[0]({ value: 'Первый результат' });
   expect(await first).toEqual({ value: 'Первый результат' });
   expect(form.formErrors.value).toEqual(issues);
+});
+
+test('isValidating сбрасывается после отклонения асинхронной проверки.', async () => {
+  const failure = new Error('Проверка недоступна');
+  const schema = makeSchema(async () => {
+    throw failure;
+  });
+  const form = useForm({ name: 'Анна' }, { schema });
+
+  const validation = form.validate();
+  expect(form.isValidating.value).toBe(true);
+  await expect(validation).rejects.toBe(failure);
+  expect(form.isValidating.value).toBe(false);
 });
