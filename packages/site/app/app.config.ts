@@ -1,5 +1,7 @@
 export default defineAppConfig({
   ui: {
+    checkbox: { slots: { label: 'cursor-pointer' } },
+    radioGroup: { slots: { label: 'cursor-pointer' } },
     colors: {
       primary: 'green',
       secondary: 'sky',

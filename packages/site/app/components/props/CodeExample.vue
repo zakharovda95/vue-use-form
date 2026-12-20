@@ -1,52 +1,31 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue';
+import { computed } from 'vue';
 
 import { highlighter } from '~/utils/highlighter';
 
+import CopyButton from '../CopyButton.vue';
+
 const props = defineProps<{ option: string; source: string }>();
 
+const isVueExample = computed(() => props.source.includes('<template>'));
 const code = computed(() => {
-  const [script, template] = props.source.split('<template>');
-  return [
-    '<script setup lang="ts">',
+  const [script = '', template] = props.source.split('<template>');
+  const lines = [
     "import { useForm } from '@zakharovda95/vue-use-form';",
-    ...(script!.includes('z.object(') ? ["import { z } from 'zod';"] : []),
+    ...(script.includes('z.object(') ? ["import { z } from 'zod';"] : []),
     '',
-    script!.trim(),
-    '\x3c/script>',
-    '',
-    '<template>' + template,
-  ].join('\n');
+    script.trim(),
+  ];
+  return template === undefined
+    ? lines.join('\n')
+    : ['<script setup lang="ts">', ...lines, '\x3c/script>', '', '<template>' + template].join('\n');
 });
 
-const lines = computed(() => highlighter.codeToTokens(code.value, { lang: 'vue', theme: 'github-dark' }).tokens);
-
-const caption = ref('Копировать');
-let timer: ReturnType<typeof globalThis.setTimeout>;
-
-onUnmounted(() => globalThis.clearTimeout(timer));
-
-watch(code, () => {
-  caption.value = 'Копировать';
-});
-
-/**
- * Копирует текущий пример и на две секунды показывает результат.
- * @example
- * await copyCode(); // При доступном буфере кнопка покажет «Скопировано».
- */
-async function copyCode() {
-  globalThis.clearTimeout(timer);
-  try {
-    await globalThis.navigator.clipboard.writeText(code.value);
-    caption.value = 'Скопировано';
-  } catch {
-    caption.value = 'Нет доступа';
-  }
-  timer = globalThis.setTimeout(() => {
-    caption.value = 'Копировать';
-  }, 2000);
-}
+const lines = computed(
+  () =>
+    highlighter.codeToTokens(code.value, { lang: isVueExample.value ? 'vue' : 'typescript', theme: 'github-dark' })
+      .tokens,
+);
 </script>
 
 <template>
@@ -54,21 +33,12 @@ async function copyCode() {
     <header
       class="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-700 bg-neutral-950 px-4 py-2"
     >
-      <strong class="flex items-center gap-2 font-mono text-sm font-medium">
-        <UIcon name="i-lucide-file-code" class="text-emerald-400" />
-        {{ option }}.vue
+      <strong class="docs-accent flex items-center gap-2 font-mono text-sm font-medium">
+        <UIcon name="i-lucide-file-code" />
+        {{ option }}.{{ isVueExample ? 'vue' : 'ts' }}
       </strong>
 
-      <UButton
-        icon="i-lucide-copy"
-        variant="ghost"
-        size="sm"
-        class="text-neutral-200 hover:bg-neutral-800"
-        aria-live="polite"
-        @click="copyCode"
-      >
-        {{ caption }}
-      </UButton>
+      <CopyButton :text="code" class="text-neutral-200 hover:bg-neutral-800" />
     </header>
 
     <div

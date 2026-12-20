@@ -22,7 +22,7 @@ useHead({ title: 'Props' });
         size="sm"
         :to="'#' + option"
       >
-        {{ option }}
+        <code>{{ option }}</code>
       </UButton>
     </nav>
 

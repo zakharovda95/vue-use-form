@@ -1,3 +1,38 @@
 @import 'tailwindcss';
 @import '@nuxt/ui';
 @import '../../../tailwind.config.css';
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  :where(
+    a[href],
+    button,
+    select,
+    summary,
+    input:is([type='button'], [type='submit'], [type='reset'], [type='checkbox'], [type='radio']),
+    [role='button'],
+    [role='link'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch']
+  ) {
+    cursor: pointer;
+  }
+
+  :where(:disabled, [aria-disabled='true']) {
+    cursor: not-allowed;
+  }
+
+  .docs-content :where(code) {
+    color: var(--ui-primary);
+  }
+}
+
+@layer utilities {
+  .docs-content :is(.text-success, .docs-accent) {
+    color: var(--ui-primary);
+  }
+}

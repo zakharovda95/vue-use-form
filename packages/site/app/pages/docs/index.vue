@@ -1,5 +1,5 @@
 <script setup lang="ts">
-definePageMeta({ layout: 'docs' });
+await navigateTo('/docs/installation', { redirectCode: 302 });
 </script>
 
 <template>

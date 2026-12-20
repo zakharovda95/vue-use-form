@@ -7,7 +7,8 @@ const CodeExample = defineAsyncComponent(() => import('./CodeExample.vue'));
 defineProps<{
   option: string;
   description: string;
-  defaultValue: string;
+  defaultValue?: string;
+  signature?: string;
   hint: string | { action: string; result: string }[];
   form: { formData: object; isDirty: boolean; isValidating: boolean; formErrors: readonly StandardSchemaV1.Issue[] };
   source: string;
@@ -18,10 +19,14 @@ defineProps<{
 <template>
   <article :id="option" class="border-default mt-10 scroll-mt-24 space-y-5 border-t pt-8 wrap-anywhere">
     <h2 class="flex flex-wrap items-center gap-3 text-2xl font-semibold tracking-tight">
-      <ULink :to="'#' + option" class="text-highlighted hover:text-primary">{{ option }}</ULink>
+      <code>{{ option }}</code>
 
-      <UBadge variant="subtle">
+      <UBadge v-if="defaultValue !== undefined" variant="subtle">
         По умолчанию <code>{{ defaultValue }}</code>
+      </UBadge>
+
+      <UBadge v-if="signature" variant="subtle">
+        <code>{{ signature }}</code>
       </UBadge>
     </h2>
 
@@ -54,13 +59,13 @@ defineProps<{
 
       <div class="grid min-w-0 gap-4">
         <section
-          class="min-w-0 space-y-3 rounded-xl bg-neutral-900 p-5 text-sm text-neutral-100 ring ring-neutral-800 [&_code]:text-emerald-300 [&_pre]:whitespace-pre-wrap"
+          class="min-w-0 space-y-3 rounded-xl bg-neutral-900 p-5 text-sm text-neutral-100 ring ring-neutral-800 [&_pre]:whitespace-pre-wrap"
         >
           <h3 class="text-lg font-semibold">Состояние формы</h3>
 
           <code>isDirty = {{ form.isDirty }}</code>
-          <pre>formData = {{ JSON.stringify(form.formData, null, 2) }}</pre>
-          <pre>formErrors = {{ JSON.stringify(form.formErrors, null, 2) }}</pre>
+          <pre><code>formData</code> = {{ JSON.stringify(form.formData, null, 2) }}</pre>
+          <pre><code>formErrors</code> = {{ JSON.stringify(form.formErrors, null, 2) }}</pre>
           <slot name="state" />
         </section>
 
@@ -68,12 +73,12 @@ defineProps<{
           v-if="validateResult !== undefined"
           class="min-w-0 space-y-3 rounded-xl bg-neutral-900 p-5 text-sm text-neutral-100 ring ring-neutral-800"
         >
-          <h3 class="text-lg font-semibold">Результат validate()</h3>
+          <h3 class="text-lg font-semibold">Результат <code>validate()</code></h3>
 
           <p v-if="form.isValidating" role="status">Идёт проверка…</p>
 
           <template v-else-if="validateResult">
-            <code class="text-emerald-300">const validateResult = await validate()</code>
+            <code>const validateResult = await validate()</code>
             <pre class="whitespace-pre-wrap">{{ JSON.stringify(validateResult, null, 2) }}</pre>
           </template>
 

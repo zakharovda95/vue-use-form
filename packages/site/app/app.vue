@@ -11,7 +11,13 @@ useHead({ titleTemplate: '%s · vue-use-form', title: 'Документация'
           vue-use-form
         </ULink>
 
-        <UButton to="/docs/props" variant="link" color="neutral" aria-label="Документация" icon="i-lucide-book-open">
+        <UButton
+          to="/docs/installation"
+          variant="link"
+          color="neutral"
+          aria-label="Документация"
+          icon="i-lucide-book-open"
+        >
           <span class="hidden sm:inline">Документация</span>
         </UButton>
 
