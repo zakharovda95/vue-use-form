@@ -206,6 +206,43 @@ test('Перестановка одинаковых по значению объ
   expect(form.formErrors.value).toEqual([general]);
 });
 
+test.each([
+  ['удаление средней строки', rows => rows.splice(1, 1), ['a', 'c']],
+  ['перестановка строк', rows => rows.reverse(), ['c', 'b', 'a']],
+])('Старые ошибки по индексам не возвращаются после операции «%s».', async (_operation, edit, expectedOrder) => {
+  let resolveValidation;
+  const schema = makeSchema(() => new Promise(resolve => (resolveValidation = resolve)));
+  const { formData, formErrors, validate } = useForm(
+    {
+      items: [
+        { id: 'a', name: '' },
+        { id: 'b', name: '' },
+        { id: 'c', name: '' },
+      ],
+      note: '',
+    },
+    { schema, errorSource: 'schema', clearErrorsOnUpdate: true },
+  );
+  const noteError = { path: ['note'], message: 'Укажите примечание' };
+  const issues = [
+    noteError,
+    { path: ['items'], message: 'Проверьте строки' },
+    { path: ['items', 0, 'name'], message: 'Ошибка строки a' },
+    { path: ['items', 1, 'name'], message: 'Ошибка строки b' },
+    { path: ['items', { key: 2 }, 'name'], message: 'Ошибка строки c' },
+  ];
+  formErrors.value = issues;
+  const validation = validate();
+
+  edit(formData.items);
+  expect(formData.items.map(({ id }) => id)).toEqual(expectedOrder);
+  expect(formErrors.value).toEqual([noteError]);
+
+  resolveValidation({ issues });
+  expect(await validation).toEqual({ issues });
+  expect(formErrors.value).toEqual([noteError]);
+});
+
 test('Результат проверки устаревает после правки, замены или сброса данных.', async () => {
   const pending = [];
   const schema = makeSchema(data => new Promise(resolve => pending.push({ data, resolve })));
