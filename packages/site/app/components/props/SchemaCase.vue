@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { computed, reactive, shallowRef, watch } from 'vue';
+import { computed, reactive, ref, shallowRef, watch } from 'vue';
 import { useForm } from '@zakharovda95/vue-use-form';
 import { z } from 'zod';
-
-import { useToggle } from '../../composables/useToggle.js';
 
 import CasePanel from './CasePanel.vue';
 
@@ -30,17 +28,26 @@ const initial = {
   profile: { name: 'Анна', city: 'Казань' },
 };
 
-const { enabled, form } = useToggle(
-  reactive(useForm(initial)),
-  reactive(useForm(initial, { schema, errorSource: 'schema' })),
-  true,
-);
+const enabled = ref(false);
+const manualForm = reactive(useForm(initial));
+const schemaForm = reactive(useForm(initial, { schema, errorSource: 'schema' }));
+const form = computed(() => (enabled.value ? schemaForm : manualForm));
 
 const validateResult = shallowRef<Awaited<ReturnType<typeof form.value.validate>>>();
+let revision = 0;
 
-watch(enabled, () => {
+/**
+ * Восстанавливает исходный профиль и очищает результат проверки в текущем режиме.
+ * @example
+ * reset(); // Имя снова «Анна», город «Казань», ошибок нет.
+ */
+function reset() {
+  revision++;
+  form.value.reset();
   validateResult.value = undefined;
-});
+}
+
+watch(enabled, reset, { flush: 'sync' });
 
 /**
  * Проверяет профиль через Zod или вручную по тем же правилам.
@@ -51,7 +58,9 @@ watch(enabled, () => {
 async function check() {
   const current = form.value;
   if (enabled.value) {
-    validateResult.value = await current.validate();
+    const version = revision;
+    const result = await current.validate();
+    if (version === revision) validateResult.value = result;
     return;
   }
   current.formErrors = rules
@@ -136,8 +145,8 @@ function check() {
         class="[&_fieldset]:flex-wrap"
         :model-value="String(enabled)"
         :items="[
-          { value: 'true', label: 'Standard Schema (Zod)' },
           { value: 'false', label: 'Пользовательская схема ошибок' },
+          { value: 'true', label: 'Standard Schema (Zod)' },
         ]"
         @update:model-value="enabled = $event === 'true'"
       />
@@ -166,17 +175,7 @@ function check() {
       <div class="flex flex-wrap gap-2">
         <UButton type="submit">Проверить</UButton>
 
-        <UButton
-          color="neutral"
-          variant="soft"
-          type="button"
-          @click="
-            form.reset();
-            validateResult = undefined;
-          "
-        >
-          Сбросить
-        </UButton>
+        <UButton color="neutral" variant="soft" type="button" @click="reset">Сбросить</UButton>
       </div>
     </form>
   </CasePanel>

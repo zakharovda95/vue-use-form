@@ -4,21 +4,17 @@ import type { ComputedRef, Ref } from 'vue';
 /** Значения, которые форма обрабатывает целиком. */
 type Atomic = Date | Blob;
 
-/** Рекурсивно делает поля обязательными, изменяемыми и исключает из них `null` и `undefined`. */
-type DeepFormData<T> = T extends Atomic
-  ? T
-  : T extends object
-    ? { -readonly [K in keyof T]-?: DeepFormData<NonNullable<T[K]>> }
-    : T;
+/** Рекурсивно делает поля обязательными и изменяемыми, сохраняя допустимые значения. */
+type DeepFormData<T> = T extends Atomic ? T : T extends object ? { -readonly [K in keyof T]-?: DeepFormData<T[K]> } : T;
 
 /**
- * Данные формы с обязательными изменяемыми полями без `null` и `undefined`.
+ * Данные формы с обязательными изменяемыми полями. Сохраняет объявленные `null` и `undefined`.
  *
  * @typeParam T - Исходная модель формы.
  * @typeParam Shallow - При `true` преобразует только поля верхнего уровня.
  */
 export type TFormData<T, Shallow extends boolean = false> = Shallow extends true
-  ? { -readonly [K in keyof T]-?: NonNullable<T[K]> }
+  ? { -readonly [K in keyof T]-?: T[K] }
   : DeepFormData<T>;
 
 /** Определяет тип значения по одному сегменту пути в объекте или массиве. */

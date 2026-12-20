@@ -9,6 +9,7 @@ type Model = {
   items?: ({ quantity?: number | null } | null)[];
   matrix?: number[][];
   created?: Date | null;
+  note?: string | undefined;
   attachments?: readonly File[];
 };
 
@@ -17,6 +18,7 @@ const initial: TFormData<Model> = {
   items: [{ quantity: 1 }],
   matrix: [[2]],
   created: new Date(),
+  note: undefined,
   attachments: [],
 };
 
@@ -26,6 +28,8 @@ form.update('items.0.quantity', 2);
 form.update(['items', Number('0'), 'quantity'], 3);
 form.update(['matrix', 0, 0], 4);
 form.update('created', new Date());
+form.update('created', null);
+form.update('note', undefined);
 form.formErrors.value = [{ message: 'Required', path: ['items', { key: 0 }, 'quantity'] }];
 
 // @ts-expect-error Количество должно быть числом.
@@ -48,7 +52,23 @@ useForm<Model>({ ...initial, profile: {} });
 const shallow = useForm<Model>({ ...initial, profile: {} }, { shallow: true });
 shallow.update('profile.name', null);
 // @ts-expect-error В режиме shallow поля верхнего уровня обязательны.
-useForm<Model>({}, { shallow: true });
+useForm<Model>({ profile: null, items: [], matrix: [], created: null, attachments: [] }, { shallow: true });
+
+const empty = useForm<{ profile?: { name?: string | undefined } | null; note: string | undefined }>({
+  profile: null,
+  note: undefined,
+});
+empty.formData.profile = { name: undefined };
+empty.formData.profile.name = 'Анна';
+empty.formData.note = 'Текст';
+// @ts-expect-error Для поля с типом undefined ключ всё равно обязателен.
+useForm<{ note: string | undefined }>({});
+// @ts-expect-error Вложенный ключ с типом undefined тоже обязателен.
+useForm<{ profile?: { name?: string | undefined } | null }>({ profile: {} });
+
+const shallowEmpty = useForm<Model>({ ...initial, profile: null, created: null }, { shallow: true });
+shallowEmpty.formData.note = 'Текст';
+shallowEmpty.update('note', undefined);
 const inferred = useForm({ items: [{ sku: '' }] });
 inferred.formData.items.push({ sku: 'A' });
 inferred.update('items.0.sku', 'B');

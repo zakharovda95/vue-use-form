@@ -4,24 +4,24 @@ import { useForm } from '@zakharovda95/vue-use-form';
 
 import CasePanel from './CasePanel.vue';
 
-type Address = { address: { apartment?: string } };
+type Address = { address: { apartment?: string | null | undefined } };
 const enabled = ref(false);
-const full = reactive(useForm<Address>({ address: { apartment: '' } }, { shallow: false }));
+const full = reactive(useForm<Address>({ address: { apartment: null } }, { shallow: false }));
 const partial = reactive(useForm<Address>({ address: {} }, { shallow: true }));
 
 const form = computed(() => (enabled.value ? partial : full));
 
 const source = computed(
-  () => `type Address = { address: { apartment?: string } }
+  () => `type Address = { address: { apartment?: string | null | undefined } }
 
 const { formData } = useForm<Address>(
-  { address: ${enabled.value ? '{}' : "{ apartment: '' }"} },
+  { address: ${enabled.value ? '{}' : '{ apartment: null }'} },
   { shallow: ${enabled.value} },
 )
 
-<template>
-  <input v-model="formData.address.apartment" />
-</template>`,
+\x3ctemplate>
+  \x3cinput v-model="formData.address.apartment" />
+\x3c/template>`,
 );
 </script>
 
@@ -32,20 +32,20 @@ const { formData } = useForm<Address>(
     :description="
       enabled
         ? 'TypeScript требует начальное значение для address. Внутри объекта сохраняются правила исходного типа, поэтому apartment можно пропустить.'
-        : 'TypeScript требует начальные значения и для вложенных полей. Даже если apartment отмечено знаком ?, при создании формы нужно передать строку.'
+        : 'TypeScript требует вложенный ключ apartment, даже если он отмечен знаком ?. По этой модели его начальным значением может быть строка, null или undefined.'
     "
     :hint="[
       {
         action: 'Нажмите «Сбросить адрес» и посмотрите на formData.',
         result: enabled
           ? 'Внутри address нет ключа apartment. При чтении вы получите undefined.'
-          : 'Ключ apartment уже есть. Его значение — пустая строка.',
+          : 'Ключ apartment уже есть. Его начальное значение — null.',
       },
       {
         action: 'Введите «42» и снова нажмите «Сбросить адрес».',
         result: enabled
           ? 'В address появится apartment со значением «42». После сброса ключ исчезнет.'
-          : 'Значение apartment изменится на «42». После сброса оно снова станет пустой строкой.',
+          : 'При вводе «42» isDirty станет true. Сброс вернёт null, а isDirty снова станет false.',
       },
     ]"
     :form="form"
@@ -74,7 +74,7 @@ const { formData } = useForm<Address>(
       </UAlert>
 
       <div class="bg-muted grid gap-2 rounded-lg p-4">
-        <code>type Address = { address: { apartment?: string } }</code>
+        <code>type Address = { address: { apartment?: string | null | undefined } }</code>
         <code>useForm&lt;Address&gt;({ address: {} }, { shallow: {{ enabled }} })</code>
         <strong :class="enabled ? 'text-success' : 'text-error'">
           {{
@@ -83,22 +83,30 @@ const { formData } = useForm<Address>(
               : 'Ошибка TypeScript — в address нет обязательного поля apartment.'
           }}
         </strong>
-        <span v-if="!enabled">Передайте <code>{ address: { apartment: '' } }</code>, как в форме ниже.</span>
+        <span v-if="!enabled">
+          Передайте <code>{ address: { apartment: null } }</code> или
+          <code>{ address: { apartment: undefined } }</code>.
+        </span>
       </div>
     </template>
 
     <form class="space-y-5" @submit.prevent>
       <h3 class="text-highlighted text-lg font-semibold">Адрес</h3>
 
-      <UFormField label="Квартира">
-        <UInput v-model="form.formData.address.apartment" class="w-full" placeholder="Например, 42" />
-      </UFormField>
+      <label class="block space-y-1">
+        <span class="text-default block text-sm font-medium">Квартира</span>
+        <input
+          v-model="form.formData.address.apartment"
+          class="ring-accented text-highlighted placeholder:text-dimmed focus-visible:ring-primary w-full rounded-md bg-transparent px-2.5 py-1.5 text-sm ring ring-inset focus-visible:ring-2 focus-visible:outline-none"
+          placeholder="Например, 42"
+        />
+      </label>
 
       <UButton color="neutral" variant="soft" type="button" @click="form.reset()">Сбросить адрес</UButton>
     </form>
 
     <template #state>
-      <code>Тип address.apartment — {{ enabled ? 'string | undefined' : 'string' }}</code>
+      <code>Тип address.apartment — string | null | undefined</code>
       <pre>address.apartment = {{ JSON.stringify(form.formData.address.apartment) ?? 'undefined' }}</pre>
     </template>
   </CasePanel>

@@ -19,6 +19,7 @@ function getArrayIndex(array: unknown[], segment: PropertyKey): number | undefin
 /**
  * Возвращает объект или массив, в который нужно записать значение, и ключ для записи.
  * Ключи объектов сверяет с исходными данными, индексы — с текущими массивами.
+ * Если исходное значение — `null` или `undefined`, сверяет вложенные ключи с текущим объектом.
  *
  * @throws {RangeError} Если путь пуст или недопустим.
  *
@@ -32,6 +33,7 @@ export function resolveField(data: FormRecord, initial: FormRecord, path: Path) 
   let original: unknown = initial;
 
   for (const [position, segment] of path.entries()) {
+    original ??= current;
     const last = position === path.length - 1;
     if (Array.isArray(current)) {
       const index = getArrayIndex(current, segment);

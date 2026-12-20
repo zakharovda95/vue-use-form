@@ -40,6 +40,38 @@ test('Форма копирует исходные данные и даты, с�
   expect(form.isDirty.value).toBe(false);
 });
 
+test('Прямая правка полей с null и undefined меняет isDirty, а reset возвращает исходные значения.', () => {
+  const { formData, isDirty, reset } = useForm({ date: null, profile: { note: undefined } });
+
+  expect(isDirty.value).toBe(false);
+  formData.date = new Date(10);
+  expect(isDirty.value).toBe(true);
+  formData.date = null;
+  expect(isDirty.value).toBe(false);
+  formData.profile.note = 'Текст';
+  expect(isDirty.value).toBe(true);
+  formData.date = new Date(20);
+
+  reset();
+  expect(formData).toStrictEqual({ date: null, profile: { note: undefined } });
+  expect(isDirty.value).toBe(false);
+});
+
+test('Метод update меняет вложенное поле после заполнения объекта с исходным null или undefined.', () => {
+  const form = useForm({ profile: null, address: undefined });
+
+  expect(() => form.update('profile.name', 'Анна')).toThrow(RangeError);
+  form.formData.profile = { name: '' };
+  form.update('profile.name', 'Анна');
+  form.update('address', { city: '' });
+  form.update(['address', 'city'], 'Москва');
+  expect(() => form.update('address.street', 'Новая')).toThrow(RangeError);
+  expect(form.formData).toStrictEqual({ profile: { name: 'Анна' }, address: { city: 'Москва' } });
+
+  form.reset();
+  expect(form.formData).toStrictEqual({ profile: null, address: undefined });
+});
+
 test('Метод update принимает существующие пути и отклоняет недопустимые.', () => {
   const form = useForm({ items: [], original: 1 });
   form.formData.items.push({ quantity: 1 });
